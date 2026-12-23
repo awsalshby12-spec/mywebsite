@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARK BLOOD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#ff102b;--dark:#050505}
+body{
+background:#030303;color:#eee;font-family:'Share Tech Mono',monospace;
+min-height:100vh;overflow-x:hidden;cursor:crosshair
+}
+body:before{
+content:"";position:fixed;inset:0;pointer-events:none;z-index:10;
+background:repeating-linear-gradient(transparent 0px,rgba(255,255,255,.025) 1px,transparent 2px);
+opacity:.4
+}
+body:after{
+content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
+background:radial-gradient(ellipse,transparent 30%,#000 100%)
+}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:2;min-height:100vh;padding:25px}
+header{
+display:flex;justify-content:space-between;align-items:center;
+border-bottom:1px solid #3b080e;padding:15px 5px;
+font-size:11px;letter-spacing:3px;color:#777
+}
+.logo{color:var(--red);font-size:17px;text-shadow:0 0 15px red}
+.status{color:#a20b20}
+.hero{
+min-height:75vh;display:flex;flex-direction:column;
+align-items:center;justify-content:center;text-align:center
+}
+.warning{color:#6c0714;font-size:11px;letter-spacing:5px;margin-bottom:35px}
+.eye{
+width:190px;height:115px;position:relative;margin-bottom:35px;
+border:2px solid #8b0b1c;border-radius:80% 15%;
+transform:rotate(45deg);overflow:hidden;
+box-shadow:0 0 25px #4c000b,inset 0 0 25px #3b0008;
+background:radial-gradient(ellipse,#260007,#080001 75%)
+}
+.iris{
+position:absolute;width:67px;height:67px;border-radius:50%;
+background:radial-gradient(circle,#000 0 15%,#e30022 17% 35%,#51000c 65%,#080000 70%);
+top:50%;left:50%;transform:translate(-50%,-50%);
+box-shadow:0 0 22px #ff002b
+}
+.pupil{
+position:absolute;width:20px;height:34px;border-radius:50%;
+background:#000;top:50%;left:50%;transform:translate(-50%,-50%)
+}
+.eye-light{
+position:absolute;width:9px;height:9px;border-radius:50%;
+background:#fff;top:34%;left:35%;box-shadow:0 0 12px white
+}
+h1{
+font-size:clamp(35px,9vw,75px);letter-spacing:8px;
+color:#eee;text-shadow:3px 0 #850015,-3px 0 #300008;
+animation:flicker 4s infinite
+}
+@keyframes flicker{
+0%,94%,96%,98%,100%{opacity:1}
+95%,97%{opacity:.25}
+}
+.subtitle{color:#780b1b;letter-spacing:5px;font-size:12px;margin-top:13px}
+.line{width:150px;height:1px;background:#60000e;margin:30px auto}
+.message{color:#777;font-size:13px;line-height:2;max-width:450px}
+.enter{
+margin-top:35px;background:transparent;color:#e20b2a;
+border:1px solid #8b1022;padding:15px 42px;
+font:inherit;letter-spacing:5px;cursor:pointer;
+transition:.3s;position:relative
+}
+.enter:hover{background:#8c0017;color:white;box-shadow:0 0 30px #a00020}
+.panel{
+display:none;margin:25px auto 0;max-width:500px;
+border:1px solid #41000c;padding:25px;background:#080203;
+text-align:left;box-shadow:0 0 30px #200008
+}
+.panel h2{color:#b50924;font-size:16px;margin-bottom:18px}
+.panel p{font-size:12px;color:#777;line-height:2.2}
+.panel .red{color:#e20b2a}
+footer{
+border-top:1px solid #280008;padding:20px 5px;
+display:flex;justify-content:space-between;color:#444;
+font-size:10px;letter-spacing:2px;gap:10px;flex-wrap:wrap
+}
+#flash{
+position:fixed;inset:0;background:#b00020;opacity:0;
+pointer-events:none;z-index:20
+}
+@media(max-width:500px){
+main{padding:16px}.eye{transform:rotate(45deg) scale(.85)}
+header{font-size:9px}.subtitle{letter-spacing:3px}
+footer{font-size:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div id="flash"></div>
+<main>
+<header>
+<div class="logo">DARK BLOOD</div>
+<div class="status">● SYSTEM ONLINE</div>
+<div>UNKNOWN // 666</div>
+</header>
+
+<section class="hero">
+<div class="warning">YOU WERE NOT SUPPOSED TO FIND THIS</div>
+<div class="eye" id="eye">
+<div class="iris" id="iris">
+<div class="pupil" id="pupil"></div>
+<div class="eye-light"></div>
+</div>
+</div>
+<h1>DARK BLOOD</h1>
+<div class="subtitle">I AM WATCHING YOU</div>
+<div class="line"></div>
+<p class="message">
+Something is here.<br>
+Something knows you are watching.<br>
+Do you really want to continue?
+</p>
+<button class="enter" id="enter">ENTER THE DARK</button>
+
+<div class="panel" id="panel">
+<h2>ACCESS GRANTED_</h2>
+<p>> CONNECTION ESTABLISHED</p>
+<p>> UNKNOWN USER DETECTED</p>
+<p>> <span class="red">YOU ARE NOT ALONE.</span></p>
+<p>> SIGNAL: <span class="red">666.666 MHz</span></p>
+<p>> THE SYSTEM IS WATCHING.</p>
+</div>
+</section>
+
+<footer>
+<span>DARK BLOOD // 2026</span>
+<span>NO SIGNAL IS SAFE</span>
+<span id="clock">00:00:00</span>
+</footer>
+</main>
+
+<script>
+const eye=document.getElementById('eye');
+const iris=document.getElementById('iris');
+let px=0,py=0;
+function move(x,y){
+const r=eye.getBoundingClientRect();
+const dx=(x-(r.left+r.width/2))/(r.width/2);
+const dy=(y-(r.top+r.height/2))/(r.height/2);
+iris.style.left=(50+Math.max(-20,Math.min(20,dx*20)))+'%';
+iris.style.top=(50+Math.max(-20,Math.min(20,dy*20)))+'%';
+}
+document.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+document.addEventListener('touchmove',e=>{
+if(e.touches.length)move(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:true});
+
+document.getElementById('enter').onclick=()=>{
+const panel=document.getElementById('panel');
+panel.style.display=panel.style.display==='block'?'none':'block';
+const flash=document.getElementById('flash');
+flash.style.opacity='.18';
+setTimeout(()=>flash.style.opacity='0',100);
+};
+
+function clock(){
+document.getElementById('clock').textContent=
+new Date().toLocaleTimeString('en-GB');
+}
+clock();setInterval(clock,1000);
+
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let w,h,dots=[];
+function resize(){
+w=canvas.width=innerWidth;
+h=canvas.height=innerHeight;
+dots=Array.from({length:65},()=>({
+x:Math.random()*w,y:Math.random()*h,
+s:Math.random()*1.5+.3,v:Math.random()*.5+.15
+}));
+}
+function draw(){
+ctx.clearRect(0,0,w,h);
+dots.forEach(p=>{
+p.y-=p.v;
+if(p.y<0){p.y=h;p.x=Math.random()*w}
+ctx.fillStyle='rgba(180,0,25,.65)';
+ctx.fillRect(p.x,p.y,p.s,p.s);
+});
+requestAnimationFrame(draw);
+}
+addEventListener('resize',resize);
+resize();draw();
+</script>
+</body>
+</html>

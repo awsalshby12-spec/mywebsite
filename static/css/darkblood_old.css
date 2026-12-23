@@ -1,0 +1,47 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 50% 50%, #260006 0%, #100004 40%, #020202 100%);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, rgba(255,0,35,.13), transparent 40%);
+    animation: bloodSmoke 12s ease-in-out infinite alternate;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(255,255,255,.015) 4px
+    );
+    z-index: 10;
+}
+
+@keyframes bloodSmoke {
+    from {
+        transform: translate(-5%, -3%) scale(1);
+    }
+    to {
+        transform: translate(5%, 3%) scale(1.3);
+    }
+}

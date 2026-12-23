@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED EYE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020202;color:#ff3218;
+ height:100vh;overflow:hidden;
+ font-family:monospace;
+}
+#screen{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse,#190500 0%,#080302 48%,#000 85%);
+}
+canvas{width:100%;max-width:1100px;height:auto;max-height:85vh}
+.scan{
+ position:fixed;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+ to bottom,transparent 0px,
+ rgba(255,35,10,.09) 1px,
+ transparent 3px
+ );
+}
+.vignette{
+ position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(transparent 35%,#000 110%);
+}
+.header,.footer{
+ position:fixed;left:22px;right:22px;
+ display:flex;justify-content:space-between;
+ font-size:10px;letter-spacing:2px;
+ color:#a32a19;z-index:4;
+}
+.header{top:20px}
+.footer{bottom:20px}
+.red{color:#ff3218;text-shadow:0 0 10px red}
+</style>
+</head>
+<body>
+<div id="screen"><canvas id="eye"></canvas></div>
+<div class="header">
+<span>RED EYE // CRIMSON EYE</span>
+<span class="red">● ACTIVE</span>
+</div>
+<div class="footer">
+<span>VISION SYSTEM</span>
+<span>TRACKING ENABLED</span>
+</div>
+<div class="scan"></div>
+<div class="vignette"></div>
+
+<script>
+const c=document.getElementById("eye");
+const ctx=c.getContext("2d");
+
+const W=1000,H=520;
+c.width=W;c.height=H;
+
+let targetX=0,targetY=0;
+let eyeX=0,eyeY=0;
+
+function move(x,y){
+ targetX=(x/innerWidth-.5)*65;
+ targetY=(y/innerHeight-.5)*35;
+}
+addEventListener("mousemove",e=>move(e.clientX,e.clientY));
+addEventListener("touchmove",e=>{
+ move(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:true});
+
+const off=document.createElement("canvas");
+off.width=W;off.height=H;
+const o=off.getContext("2d");
+
+function noise(x,y){
+ return Math.sin(x*12.9898+y*78.233)*43758.5453%1;
+}
+
+function render(){
+ eyeX+=(targetX-eyeX)*.045;
+ eyeY+=(targetY-eyeY)*.045;
+
+ o.clearRect(0,0,W,H);
+
+ // Eye silhouette
+ o.save();
+ o.translate(eyeX*.3,eyeY*.3);
+ o.beginPath();
+ o.moveTo(115,260);
+ o.bezierCurveTo(260,65,700,65,885,260);
+ o.bezierCurveTo(700,455,260,455,115,260);
+ o.closePath();
+
+ let sclera=o.createRadialGradient(360,240,15,490,260,450);
+ sclera.addColorStop(0,"#ffb15d");
+ sclera.addColorStop(.3,"#e84a17");
+ sclera.addColorStop(.65,"#861006");
+ sclera.addColorStop(1,"#190200");
+ o.fillStyle=sclera;
+ o.fill();
+
+ // Iris
+ let ix=535+eyeX*.45;
+ let iy=260+eyeY*.45;
+
+ o.beginPath();
+ o.arc(ix,iy,170,0,Math.PI*2);
+ let iris=o.createRadialGradient(ix-25,iy-35,10,ix,iy,175);
+ iris.addColorStop(0,"#090302");
+ iris.addColorStop(.48,"#230500");
+ iris.addColorStop(.7,"#bd250d");
+ iris.addColorStop(1,"#ff5a20");
+ o.fillStyle=iris;
+ o.fill();
+
+ // Iris details
+ for(let i=0;i<450;i++){
+  let a=i*2.399;
+  let r=85+(i%85);
+  o.beginPath();
+  o.moveTo(ix+Math.cos(a)*65,iy+Math.sin(a)*65);
+  o.lineTo(ix+Math.cos(a)*r,iy+Math.sin(a)*r);
+  o.strokeStyle=i%3?"rgba(255,75,22,.65)":"rgba(35,0,0,.8)";
+  o.lineWidth=1+(i%3);
+  o.stroke();
+ }
+
+ // Pupil
+ o.beginPath();
+ o.arc(ix,iy,83,0,Math.PI*2);
+ o.fillStyle="#050303";
+ o.fill();
+
+ // Eye reflection
+ o.beginPath();
+ o.ellipse(350,215,60,24,-.4,0,Math.PI*2);
+ o.fillStyle="rgba(255,210,130,.75)";
+ o.fill();
+
+ o.restore();
+
+ // Pixel character rendering
+ const img=o.getImageData(0,0,W,H);
+ ctx.fillStyle="#000";
+ ctx.fillRect(0,0,W,H);
+
+ const chars=" .,:;-=+*x%#@";
+ const step=4;
+
+ for(let y=0;y<H;y+=step){
+  for(let x=0;x<W;x+=step){
+   let i=(y*W+x)*4;
+   let r=img.data[i];
+   let g=img.data[i+1];
+   let b=img.data[i+2];
+
+   let brightness=(r*.6+g*.3+b*.1);
+   let variation=Math.sin(x*.13+y*.17)*12;
+   brightness+=variation;
+
+   if(brightness<25)continue;
+
+   let n=Math.abs(noise(x,y));
+   let ch=chars[Math.min(chars.length-1,
+      Math.floor(brightness/256*chars.length))];
+
+   if(n>.82)ch="▓";
+   if(n>.94)ch="█";
+
+   let red=Math.min(255,r+35);
+   let green=Math.min(180,g*.65);
+   ctx.fillStyle=`rgb(${red},${green},${Math.floor(b*.25)})`;
+   ctx.font="5px monospace";
+   ctx.fillText(ch,x,y);
+  }
+ }
+
+ // Horizontal digital interference
+ for(let i=0;i<35;i++){
+  let y=(Math.sin(i*34.2+performance.now()*.0003)*.5+.5)*H;
+  let x=(i*79)%W;
+  ctx.fillStyle="rgba(255,30,5,.28)";
+  ctx.fillRect(x,y,30+(i%8)*12,1);
+ }
+
+ requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>

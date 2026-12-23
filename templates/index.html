@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RED EYE // DARK BLOOD</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#030303;color:#ff321b;min-height:100vh;overflow:hidden;font-family:monospace}
+header{height:55px;border-bottom:1px solid #42100a;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#9b2518;font-size:11px;letter-spacing:3px}
+main{height:calc(100vh - 90px);display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative}
+#eye{width:min(96vw,850px);height:auto;filter:drop-shadow(0 0 13px #a21b08)}
+.info{font-size:10px;letter-spacing:3px;color:#7c2517;margin-top:20px;text-align:center}
+footer{position:absolute;bottom:15px;width:100%;text-align:center;color:#552018;font-size:10px;letter-spacing:3px}
+.glitch{animation:glitch 5s infinite}
+@keyframes glitch{0%,93%,100%{transform:translate(0)}94%{transform:translate(3px,-2px)}96%{transform:translate(-3px,1px)}}
+</style>
+</head>
+<body>
+<header><span>DARK BLOOD</span><span>● SYSTEM ACTIVE</span><span>CAM_006</span></header>
+<main>
+<canvas id="eye" width="900" height="460" class="glitch"></canvas>
+<div class="info">YOU ARE BEING WATCHED // DO NOT LOOK AWAY</div>
+<footer>UNKNOWN SIGNAL // 666.666 MHz</footer>
+</main>
+<script>
+const c=document.getElementById('eye');
+const ctx=c.getContext('2d');
+const W=900,H=460;
+const src=document.createElement('canvas');
+src.width=W;src.height=H;
+const g=src.getContext('2d');
+let tx=0,ty=0,lx=0,ly=0;
+const chars="  .'`^,:;!+*abcdefghijklmnopqrstuvwxyz23456789#%@";
+
+function pointer(x,y){
+tx=(x/innerWidth-.5)*45;
+ty=(y/innerHeight-.5)*25;
+}
+onmousemove=e=>pointer(e.clientX,e.clientY);
+ontouchmove=e=>{if(e.touches[0])pointer(e.touches[0].clientX,e.touches[0].clientY)};
+
+function drawEye(){
+g.clearRect(0,0,W,H);
+lx+=(tx-lx)*.06;ly+=(ty-ly)*.06;
+
+g.save();
+g.translate(lx,ly);
+
+// Eye shape
+g.beginPath();
+g.moveTo(95,230);
+g.bezierCurveTo(250,40,650,40,805,230);
+g.bezierCurveTo(650,420,250,420,95,230);
+g.closePath();
+
+let skin=g.createLinearGradient(0,70,0,390);
+skin.addColorStop(0,'#170400');
+skin.addColorStop(.3,'#ff7130');
+skin.addColorStop(.5,'#ffb15a');
+skin.addColorStop(.75,'#c52b0b');
+skin.addColorStop(1,'#160300');
+g.fillStyle=skin;g.fill();
+
+// Iris
+let cx=470,cy=230,R=137;
+let iris=g.createRadialGradient(cx,cy,8,cx,cy,R);
+iris.addColorStop(0,'#080000');
+iris.addColorStop(.23,'#170300');
+iris.addColorStop(.4,'#a72c08');
+iris.addColorStop(.7,'#fa6520');
+iris.addColorStop(1,'#240500');
+g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);
+g.fillStyle=iris;g.fill();
+
+for(let i=0;i<650;i++){
+let a=i*2.399;
+let r=48+(i%90)*.9;
+let x=cx+Math.cos(a)*r;
+let y=cy+Math.sin(a)*r;
+g.beginPath();
+g.moveTo(cx+Math.cos(a)*45,cy+Math.sin(a)*45);
+g.lineTo(x,y);
+g.strokeStyle=i%3?'rgba(255,100,25,.55)':'rgba(255,190,80,.6)';
+g.lineWidth=1+(i%3)*.4;
+g.stroke();
+}
+g.beginPath();g.arc(cx,cy,140,0,Math.PI*2);
+g.strokeStyle='#ff6727';g.lineWidth=5;g.stroke();
+
+// Pupil
+g.beginPath();g.arc(cx,cy,66,0,Math.PI*2);
+let pupil=g.createRadialGradient(cx-20,cy-20,3,cx,cy,70);
+pupil.addColorStop(0,'#000');pupil.addColorStop(1,'#160400');
+g.fillStyle=pupil;g.fill();
+g.beginPath();g.arc(cx-22,cy-26,13,0,Math.PI*2);
+g.fillStyle='rgba(255,190,120,.8)';g.fill();
+
+// Eyelids
+g.beginPath();
+g.moveTo(95,230);
+g.bezierCurveTo(250,40,650,40,805,230);
+g.strokeStyle='#ff5120';g.lineWidth=20;g.stroke();
+g.beginPath();
+g.moveTo(95,230);
+g.bezierCurveTo(250,420,650,420,805,230);
+g.strokeStyle='#9e2109';g.lineWidth=16;g.stroke();
+
+g.restore();
+}
+
+function render(){
+drawEye();
+ctx.clearRect(0,0,W,H);
+const stepX=7,stepY=9;
+for(let y=0;y<H;y+=stepY){
+for(let x=0;x<W;x+=stepX){
+let d=g.getImageData(x,y,1,1).data;
+let lum=(d[0]*.3+d[1]*.59+d[2]*.11)*d[3]/255;
+if(lum<12)continue;
+let idx=Math.min(chars.length-1,Math.floor(lum/256*chars.length));
+let flicker=.85+Math.random()*.15;
+ctx.fillStyle=`rgba(${Math.min(255,d[0]+65)},${Math.floor(d[1]*.55)},${Math.floor(d[2]*.2)},${flicker})`;
+ctx.font='9px monospace';
+ctx.fillText(chars[idx],x,y);
+}}
+for(let y=0;y<H;y+=4){
+ctx.fillStyle='rgba(0,0,0,.22)';
+ctx.fillRect(0,y,W,1);
+}
+requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>

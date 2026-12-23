@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050000">
+<title>DARK BLOOD // THE WATCHER</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+:root{
+ --red:#ff2115;
+ --blood:#850800;
+ --dim:#65201a;
+ --black:#030303;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:var(--black);
+ color:#eee;
+ font-family:'Share Tech Mono',monospace;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+
+body:after{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:20;
+ background:repeating-linear-gradient(
+ transparent 0px,
+ rgba(255,30,10,.035) 1px,
+ transparent 3px
+ );
+}
+
+#noise{
+ position:fixed;
+ inset:0;
+ opacity:.08;
+ pointer-events:none;
+ z-index:19;
+}
+
+.background-code{
+ position:fixed;
+ inset:0;
+ overflow:hidden;
+ z-index:-1;
+ opacity:.12;
+ color:#a7190e;
+ font-size:10px;
+ line-height:19px;
+ word-break:break-all;
+}
+
+.red-glow{
+ position:fixed;
+ width:350px;
+ height:350px;
+ background:#b00000;
+ filter:blur(140px);
+ opacity:.12;
+ left:50%;
+ top:45%;
+ transform:translate(-50%,-50%);
+ pointer-events:none;
+}
+
+header{
+ height:75px;
+ border-bottom:1px solid #34100d;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0 6%;
+ background:rgba(0,0,0,.85);
+}
+
+.logo{
+ font-size:17px;
+ letter-spacing:3px;
+ color:#ff3020;
+ text-shadow:0 0 15px red;
+}
+
+.status{
+ font-size:10px;
+ color:#a52b20;
+ letter-spacing:2px;
+}
+
+.dot{
+ display:inline-block;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:red;
+ box-shadow:0 0 12px red;
+ margin-right:7px;
+ animation:blink 1s infinite;
+}
+
+@keyframes blink{
+ 50%{opacity:.2}
+}
+
+main{
+ width:100%;
+ max-width:1100px;
+ margin:auto;
+ padding:30px 20px 70px;
+}
+
+.intro{
+ text-align:center;
+ margin:25px 0 10px;
+}
+
+.intro small{
+ color:#86221b;
+ letter-spacing:5px;
+ font-size:10px;
+}
+
+.intro h1{
+ font-size:clamp(27px,7vw,55px);
+ letter-spacing:5px;
+ margin-top:12px;
+ color:#eee;
+ text-shadow:0 0 25px #650000;
+}
+
+.intro h1 span{color:var(--red)}
+
+.subtitle{
+ color:#6d2923;
+ font-size:11px;
+ margin-top:12px;
+ letter-spacing:2px;
+}
+
+.eye-frame{
+ width:100%;
+ max-width:950px;
+ margin:25px auto 0;
+ position:relative;
+ border:1px solid #46120d;
+ background:#080302;
+ box-shadow:0 0 45px #290400, inset 0 0 50px #210400;
+ overflow:hidden;
+}
+
+.eye-top{
+ position:absolute;
+ top:12px;
+ left:15px;
+ right:15px;
+ z-index:2;
+ display:flex;
+ justify-content:space-between;
+ font-size:9px;
+ color:#a22b20;
+ letter-spacing:2px;
+}
+
+canvas{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:2/1;
+}
+
+.eye-bottom{
+ position:absolute;
+ bottom:12px;
+ left:15px;
+ right:15px;
+ display:flex;
+ justify-content:space-between;
+ font-size:9px;
+ color:#a22b20;
+ z-index:2;
+}
+
+.section-title{
+ margin:45px 0 17px;
+ color:#a52b20;
+ font-size:11px;
+ letter-spacing:4px;
+}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+}
+
+.card{
+ background:linear-gradient(145deg,#100604,#050303);
+ border:1px solid #35100d;
+ padding:20px 15px;
+ min-height:120px;
+ position:relative;
+ transition:.25s;
+}
+
+.card:hover{
+ border-color:#a51c10;
+ box-shadow:0 0 22px #3c0805;
+ transform:translateY(-3px);
+}
+
+.card .number{
+ color:#6f1c15;
+ font-size:10px;
+}
+
+.card h3{
+ color:#e43a28;
+ font-size:14px;
+ margin:15px 0 8px;
+ letter-spacing:2px;
+}
+
+.card p{
+ font-size:10px;
+ color:#79504b;
+ line-height:1.7;
+}
+
+.action{
+ display:block;
+ width:100%;
+ margin-top:30px;
+ padding:18px;
+ color:#ff3020;
+ border:1px solid #86160e;
+ background:#0c0302;
+ font-family:inherit;
+ letter-spacing:4px;
+ font-size:12px;
+ cursor:pointer;
+ transition:.3s;
+}
+
+.action:active{
+ background:#300500;
+ box-shadow:0 0 30px red;
+}
+
+.action:hover{
+ background:#210604;
+ box-shadow:0 0 25px #5b0800;
+}
+
+footer{
+ border-top:1px solid #300d09;
+ padding:25px;
+ display:flex;
+ justify-content:space-between;
+ color:#632019;
+ font-size:9px;
+ letter-spacing:2px;
+}
+
+#terminal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:30;
+ background:rgba(0,0,0,.97);
+ padding:25px;
+}
+
+.terminal-box{
+ max-width:700px;
+ margin:12vh auto;
+ border:1px solid #71150d;
+ padding:25px;
+ background:#080202;
+ box-shadow:0 0 45px #320400;
+}
+
+.terminal-box h2{
+ color:#ff3020;
+ font-size:20px;
+ margin-bottom:20px;
+}
+
+#logs{
+ color:#b63a2c;
+ font-size:12px;
+ line-height:2.1;
+ min-height:160px;
+}
+
+.back{
+ margin-top:25px;
+ padding:12px 20px;
+ border:1px solid #812017;
+ color:#ff3828;
+ background:#0b0302;
+ font-family:inherit;
+ cursor:pointer;
+}
+
+@media(max-width:600px){
+ header{height:60px;padding:0 17px}
+ .logo{font-size:13px;letter-spacing:2px}
+ .status{font-size:8px}
+ main{padding:22px 12px 45px}
+ .intro{margin-top:25px}
+ .intro h1{letter-spacing:3px}
+ .cards{grid-template-columns:1fr}
+ .card{min-height:105px}
+ .eye-frame{margin-top:25px}
+ footer{font-size:8px;padding:20px 12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-code" id="code"></div>
+<div class="red-glow"></div>
+
+<header>
+ <div class="logo">DARK BLOOD</div>
+ <div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+ <div class="intro">
+  <small>CLASSIFIED // RESTRICTED ACCESS</small>
+  <h1>THE <span>WATCHER</span></h1>
+  <p class="subtitle">SOMETHING IS WATCHING YOU.</p>
+ </div>
+
+ <div class="eye-frame">
+  <div class="eye-top">
+   <span>VISUAL FEED // 001</span>
+   <span>LIVE SIGNAL</span>
+  </div>
+
+  <canvas id="eye"></canvas>
+
+  <div class="eye-bottom">
+   <span>UNKNOWN ENTITY</span>
+   <span>TRACKING ACTIVE</span>
+  </div>
+ </div>
+
+ <div class="section-title">// CLASSIFIED SECTIONS</div>
+
+ <div class="cards">
+
+  <div class="card">
+   <span class="number">01 / UNKNOWN</span>
+   <h3>THE SIGNAL</h3>
+   <p>An unknown transmission has been detected.</p>
+  </div>
+
+  <div class="card">
+   <span class="number">02 / ARCHIVE</span>
+   <h3>THE ARCHIVE</h3>
+   <p>Fragments of corrupted system records.</p>
+  </div>
+
+  <div class="card">
+   <span class="number">03 / WARNING</span>
+   <h3>THE WATCHER</h3>
+   <p>Visual observation is currently active.</p>
+  </div>
+
+ </div>
+
+ <button class="action" onclick="enterSystem()">
+ [ ACCESS THE SYSTEM ]
+ </button>
+
+</main>
+
+<footer>
+ <span>DARK BLOOD // 2026</span>
+ <span>NO ESCAPE FROM THE SIGNAL</span>
+</footer>
+
+<div id="terminal">
+ <div class="terminal-box">
+  <h2>ACCESSING SYSTEM...</h2>
+  <div id="logs"></div>
+  <button class="back" onclick="exitSystem()">[ RETURN ]</button>
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("eye");
+const ctx=canvas.getContext("2d");
+const W=1000,H=500;
+canvas.width=W;
+canvas.height=H;
+
+const base=document.createElement("canvas");
+base.width=W;base.height=H;
+const b=base.getContext("2d");
+
+let tx=0,ty=0,px=0,py=0;
+let frame=0;
+
+function pointer(x,y){
+ tx=(x/innerWidth-.5)*65;
+ ty=(y/innerHeight-.5)*35;
+}
+
+addEventListener("mousemove",e=>pointer(e.clientX,e.clientY));
+addEventListener("touchmove",e=>{
+ pointer(e.touches[0].clientX,e.touches[0].clientY);
+},{passive:true});
+
+function makeEye(){
+ b.clearRect(0,0,W,H);
+ b.save();
+ b.translate(px*.25,py*.25);
+
+ // Human eye shape
+ b.beginPath();
+ b.moveTo(105,250);
+ b.bezierCurveTo(245,65,755,65,895,250);
+ b.bezierCurveTo(755,435,245,435,105,250);
+ b.closePath();
+
+ let skin=b.createLinearGradient(0,80,0,430);
+ skin.addColorStop(0,"#9c210d");
+ skin.addColorStop(.35,"#ff7b32");
+ skin.addColorStop(.55,"#d83a10");
+ skin.addColorStop(1,"#410500");
+ b.fillStyle=skin;
+ b.shadowColor="#ff2600";
+ b.shadowBlur=30;
+ b.fill();
+ b.shadowBlur=0;
+
+ // Iris
+ const ix=540+px*.5,iy=250+py*.5;
+ let iris=b.createRadialGradient(ix-35,iy-40,10,ix,iy,170);
+ iris.addColorStop(0,"#050303");
+ iris.addColorStop(.48,"#150302");
+ iris.addColorStop(.7,"#a5220b");
+ iris.addColorStop(1,"#ff6b2a");
+
+ b.beginPath();
+ b.arc(ix,iy,165,0,Math.PI*2);
+ b.fillStyle=iris;
+ b.fill();
+
+ // Radial details
+ for(let i=0;i<360;i++){
+  let a=i*Math.PI*2/360;
+  let r=95+Math.sin(i*5)*20+(i%4)*8;
+  b.beginPath();
+  b.moveTo(ix+Math.cos(a)*65,iy+Math.sin(a)*65);
+  b.lineTo(ix+Math.cos(a)*r,iy+Math.sin(a)*r);
+  b.strokeStyle=i%2?"rgba(255,72,22,.8)":"rgba(40,0,0,.9)";
+  b.lineWidth=2;
+  b.stroke();
+ }
+
+ // Pupil
+ b.beginPath();
+ b.arc(ix,iy,76,0,Math.PI*2);
+ b.fillStyle="#030202";
+ b.fill();
+
+ // Highlights
+ b.beginPath();
+ b.ellipse(330,205,68,25,-.3,0,Math.PI*2);
+ b.fillStyle="rgba(255,210,130,.65)";
+ b.fill();
+
+ b.restore();
+}
+
+function draw(){
+ px+=(tx-px)*.06;
+ py+=(ty-py)*.06;
+ frame++;
+
+ makeEye();
+ ctx.fillStyle="#000";
+ ctx.fillRect(0,0,W,H);
+
+ const data=b.getImageData(0,0,W,H).data;
+ const chars=".,:;+=*x%#@";
+
+ for(let y=0;y<H;y+=5){
+  for(let x=0;x<W;x+=5){
+   const i=(y*W+x)*4;
+   const r=data[i],g=data[i+1],bl=data[i+2];
+   let light=(r*.6+g*.3+bl*.1);
+   if(light<28)continue;
+
+   let ch=chars[Math.min(9,Math.floor(light/26))];
+   let flicker=Math.sin(frame*.04+x*.1+y*.07)*18;
+   ctx.fillStyle=`rgb(${Math.min(255,r+flicker)},${Math.min(150,g*.55)},${Math.floor(bl*.2)})`;
+   ctx.font="7px monospace";
+   ctx.fillText(ch,x,y);
+  }
+ }
+
+ // Digital interference
+ for(let i=0;i<22;i++){
+  let y=(Math.sin(frame*.025+i*8)*.5+.5)*H;
+  ctx.fillStyle="rgba(255,30,10,.2)";
+  ctx.fillRect(0,y,W,1);
+ }
+
+ requestAnimationFrame(draw);
+}
+draw();
+
+document.getElementById("code").textContent=
+("010101 // ACCESS DENIED // WATCHING // SIGNAL LOST // 101010 // ").repeat(200);
+
+function enterSystem(){
+ document.getElementById("terminal").style.display="block";
+ const logs=document.getElementById("logs");
+ logs.innerHTML="";
+ const messages=[
+  "> INITIALIZING CONNECTION...",
+  "> SCANNING UNKNOWN SIGNAL...",
+  "> VISUAL FEED DETECTED",
+  "> WARNING: UNKNOWN SOURCE",
+  "> CONNECTION ESTABLISHED.",
+  "> YOU ARE NOW INSIDE."
+ ];
+ messages.forEach((msg,i)=>{
+  setTimeout(()=>{
+   const line=document.createElement("div");
+   line.textContent=msg;
+   logs.appendChild(line);
+  },i*650);
+ });
+}
+
+function exitSystem(){
+ document.getElementById("terminal").style.display="none";
+}
+</script>
+</body>
+</html>
