@@ -25,7 +25,9 @@ ydl_opts = {
 }
 }
 
-FFMPEG_PATH = "/data/data/com.termux/files/usr/bin/ffmpeg"
+import imageio_ffmpeg
+
+FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
 
 ffmpeg_opts = {
     "before_options": "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
