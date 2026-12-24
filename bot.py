@@ -34,9 +34,10 @@ ffmpeg_opts = {
     "options": "-vn",
     "executable": FFMPEG_PATH
 }
-    "before_options": "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
-    "options": "-vn"
-}
+
+    
+    
+
 
 @bot.event
 async def on_ready():
