@@ -25,7 +25,13 @@ ydl_opts = {
 }
 }
 
+FFMPEG_PATH = "/data/data/com.termux/files/usr/bin/ffmpeg"
+
 ffmpeg_opts = {
+    "before_options": "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
+    "options": "-vn",
+    "executable": FFMPEG_PATH
+}
     "before_options": "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
     "options": "-vn"
 }
