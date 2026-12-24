@@ -72,7 +72,12 @@ async def play(interaction: discord.Interaction, song: str):
         if voice.is_playing():
             voice.stop()
 
-        voice.play(source)
+        def after_play(error):
+            if error:
+                print(f"VOICE ERROR: {error}")
+
+        voice.play(source, after=after_play)
+
         await interaction.followup.send(f"🎵 الآن يشغل: **{info['title']}**")
 
     except Exception as e:
