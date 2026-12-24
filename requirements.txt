@@ -5,3 +5,4 @@ yt-dlp
 PyNaCl
 davey
 yt-dlp[default]
+imageio-ffmpeg
