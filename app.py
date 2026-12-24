@@ -1,7 +1,5 @@
 from flask import Flask, send_from_directory
 import os
-import threading
-import bot
 
 app = Flask(__name__)
 
@@ -26,4 +24,5 @@ def enter():
     </html>
     """
 
-threading.Thread(target=bot.bot.run, args=(bot.TOKEN,), daemon=True).start()
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
