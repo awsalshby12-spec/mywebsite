@@ -133,7 +133,10 @@ async def join(interaction: discord.Interaction):
     else:
         await channel.connect()
 
-    await interaction.response.send_message("تم دخول الروم الصوتي 🎧")if __name__ == "__main__" and TOKEN:
+    await interaction.response.send_message("تم دخول الروم الصوتي 🎧")
+
+
+if __name__ == "__main__" and TOKEN:
     bot.run(TOKEN)
 else:
     print("DISCORD_TOKEN is missing")
