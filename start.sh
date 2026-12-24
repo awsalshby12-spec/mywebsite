@@ -1,3 +1,3 @@
 #!/bin/bash
-python bot.py &
+python -u bot.py &
 exec gunicorn app:app
