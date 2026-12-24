@@ -4,3 +4,4 @@ discord.py
 yt-dlp
 PyNaCl
 davey
+yt-dlp[default]
